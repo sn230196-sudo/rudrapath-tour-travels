@@ -180,6 +180,8 @@ schema = [ORG,
 
 HOT = '<script type="module">' + (pathlib.Path(__file__).parent / "hot.js").read_text().strip() + '</script>'
 
+CUSTOM = '<fieldset class="c12 form custom"><legend>Customise your package (optional)</legend>\n<div class="f c4"><label for="r-budget">Budget per person (₹)</label><input type="number" id="r-budget" name="budget" min="0" inputmode="numeric" placeholder="Any amount"></div>\n<div class="f c4"><label for="r-meals">Meals</label><select id="r-meals" name="meals"><option value="">Suggest for me</option><option>Breakfast only</option><option>Breakfast and dinner</option><option>All meals</option><option>No meals</option></select></div>\n<div class="f c4"><label for="r-local">Local transport</label><select id="r-local" name="transport"><option value="">Suggest for me</option><option>Private car</option><option>Shared vehicle</option><option>Tempo traveller or coach</option><option>I will arrange it</option></select></div>\n<div class="c12 checks"><label class="check"><input type="checkbox" id="x-0" name="extras" value="Sightseeing">Sightseeing</label><label class="check"><input type="checkbox" id="x-1" name="extras" value="Temple darshan help">Temple darshan help</label><label class="check"><input type="checkbox" id="x-2" name="extras" value="Helicopter booking">Helicopter booking</label><label class="check"><input type="checkbox" id="x-3" name="extras" value="Airport or station pickup">Airport or station pickup</label><label class="check"><input type="checkbox" id="x-4" name="extras" value="Senior citizen assistance">Senior citizen assistance</label></div>\n<div class="f c12"><label for="r-pay">Payment preference</label><select id="r-pay" name="payment"><option value="">Discuss with me</option><option>Advance first, balance later</option><option>Pay in instalments</option><option>Full payment at once</option></select><p class="meta">We confirm which payment options apply in your quote.</p></div>\n</fieldset>\n'
+
 index = head(f"{NAME} | Char Dham, Kedarnath and India Tour Packages",
  "Book Char Dham, Kedarnath, Kashi, Kashmir, Himachal, Rajasthan and Kerala tour packages with Rudrapath Tour & Travels. Free travel planner and quotes.",
  "", "", schema,
@@ -206,14 +208,15 @@ index = head(f"{NAME} | Char Dham, Kedarnath and India Tour Packages",
 <form class="panel form req" id="rform" name="trip-request" data-netlify="true" netlify-honeypot="company">
 <input type="hidden" name="form-name" value="trip-request"><p hidden><label>Leave empty <input name="company"></label></p>
 <div class="f c6"><label for="r-dest">Destination</label><select id="r-dest" name="destination">{options}</select></div>
-<div class="f c6"><label for="r-from">Travelling from</label><input type="text" id="r-from" name="from" placeholder="Your city" required></div>
-<div class="f c4"><label for="r-date">Travel date</label><input type="date" id="r-date" name="date"></div>
-<div class="f c4"><label for="r-days">Number of days</label><input type="number" id="r-days" name="days" min="1" max="60" value="5"></div>
-<div class="f c4"><label for="r-pax">Travellers</label><input type="number" id="r-pax" name="travellers" min="1" max="60" value="2"></div>
+<div class="f c6"><label for="r-from">Travelling from</label><input type="text" id="r-from" name="from" list="cities" placeholder="Any city" required><datalist id="cities"><option value="Delhi"><option value="Mumbai"><option value="Kolkata"><option value="Bengaluru"><option value="Chennai"><option value="Hyderabad"><option value="Pune"><option value="Ahmedabad"><option value="Lucknow"><option value="Patna"><option value="Siliguri"><option value="Guwahati"></datalist></div>
+<div class="f c3"><label for="r-date">Travel date</label><input type="date" id="r-date" name="date"></div>
+<div class="f c3"><label for="r-flex">Date flexibility</label><select id="r-flex" name="flexibility"><option value="">Exact date</option><option>A few days either side</option><option>A week either side</option><option>Any day that month</option><option>Dates not decided yet</option></select></div>
+<div class="f c3"><label for="r-days">Number of days</label><input type="number" id="r-days" name="days" min="1" max="60" value="5"></div>
+<div class="f c3"><label for="r-pax">Travellers</label><input type="number" id="r-pax" name="travellers" min="1" max="60" value="2"></div>
 <div class="f c4"><label for="r-mode">Travel by</label><select id="r-mode" name="mode"><option value="">Suggest the best</option><option>Flight</option><option>Train</option><option>Bus</option><option>I will arrange it</option></select></div>
 <div class="f c4"><label for="r-hotel">Hotel preference</label><select id="r-hotel" name="hotel"><option>Budget</option><option selected>Standard</option><option>Deluxe</option><option>Dharamshala or homestay</option></select></div>
 <div class="f c4"><label for="r-type">Trip type</label><select id="r-type" name="type"><option>Family</option><option>Senior citizens</option><option>Couple</option><option>Friends or group</option><option>Solo</option><option>Business</option></select></div>
-<div class="f c6"><label for="r-name">Your name</label><input type="text" id="r-name" name="name" autocomplete="name" required></div>
+{CUSTOM}<div class="f c6"><label for="r-name">Your name</label><input type="text" id="r-name" name="name" autocomplete="name" required></div>
 <div class="f c6"><label for="r-phone">Mobile number</label><input type="tel" id="r-phone" name="phone" autocomplete="tel" required></div>
 <div class="f c12"><label for="r-notes">Anything else</label><textarea id="r-notes" name="notes" placeholder="Helicopter booking, wheelchair help, vegetarian meals"></textarea></div>
 <div class="c12" id="r-planbox" hidden><label for="r-plan" class="legend">Your plan, sent with this request</label><textarea id="r-plan" name="plan" rows="8" readonly></textarea><button type="button" id="r-unplan">Remove plan</button></div>

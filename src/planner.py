@@ -36,8 +36,9 @@ def trips(D, STAYS):
 SECTION = '''<section class="blk" id="planner"><h2>Travel planner</h2><p class="sub">Build a day-by-day plan, change it to suit you, then send it to us for a quote.</p>
 <form class="panel form" id="pform">
 <div class="f c4"><label for="p-dest">Destination</label><select id="p-dest">{options}</select></div>
-<div class="f c4"><label for="p-from">Starting from</label><input type="text" id="p-from" placeholder="Your city"></div>
+<div class="f c4"><label for="p-from">Starting from</label><input type="text" id="p-from" list="cities" placeholder="Any city"></div>
 <div class="f c4"><label for="p-date">Start date</label><input type="date" id="p-date"></div>
+<div class="f c4"><label for="p-flex">Date flexibility</label><select id="p-flex"><option value="">Exact date</option><option>A few days either side</option><option>A week either side</option><option>Any day that month</option><option>Dates not decided yet</option></select></div>
 <div class="f c3"><label for="p-days">Days</label><input type="number" id="p-days" min="1" max="20" value="5"></div>
 <div class="f c3"><label for="p-adults">Adults</label><input type="number" id="p-adults" min="1" max="60" value="2"></div>
 <div class="f c3"><label for="p-kids">Children</label><input type="number" id="p-kids" min="0" max="30" value="0"></div>
@@ -50,7 +51,7 @@ SECTION = '''<section class="blk" id="planner"><h2>Travel planner</h2><p class="
 <div id="p-list"></div>
 <div class="actions"><button type="button" id="p-add">Add a day</button><button type="button" id="p-reset">Reset plan</button></div></div>
 <div class="steps">
-<div class="panel"><h3>Fares from Delhi</h3><ul id="p-fares"></ul><p class="meta">One way per adult, from other companies' online listings on 25 December 2026. Not our prices.</p></div>
+<div class="panel"><h3>Fares from Delhi</h3><ul id="p-fares"></ul><p id="p-mine" class="links"></p><p class="meta">One way per adult, from other companies' online listings on 25 December 2026. Not our prices.</p></div>
 <div class="panel"><h3>Places to stay</h3><ul id="p-stays"></ul><p class="meta">Suggestions only. Check reviews and availability before you decide.</p></div>
 <div class="panel"><h3>What to pack</h3><ul id="p-pack"></ul></div>
 <div class="panel"><h3>Budget calculator</h3><p class="meta">Enter your own estimates in rupees. Your quote gives the real price.</p>

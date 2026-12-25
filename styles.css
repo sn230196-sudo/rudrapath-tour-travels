@@ -76,3 +76,8 @@ table{width:100%;border-collapse:collapse;font-size:.92rem;margin:8px 0}
 caption{text-align:left;font-weight:700;padding:4px 0}
 th,td{text-align:left;vertical-align:top;padding:6px 8px 6px 0;border-top:1px solid var(--line);font-weight:400}
 .picked{font-weight:700}
+.custom{border:1px solid var(--line);border-radius:12px;padding:14px;margin:0}
+.custom legend{font-weight:700;padding:0 6px}
+.checks{display:flex;flex-wrap:wrap;gap:8px 18px}
+.check{display:flex;align-items:center;gap:8px;min-height:36px;color:var(--ink)}
+.check input{width:18px;height:18px;min-height:0;margin:0}

@@ -2,7 +2,7 @@
   const T = window.TRIPS, $ = id => document.getElementById(id);
   if (!T || !$('pform')) return;
   const KEY = 'rudrapath.plan.v1', MAX = 20;
-  const FIELDS = ['p-dest', 'p-from', 'p-date', 'p-days', 'p-adults', 'p-kids', 'p-stay', 'p-mode', 'b-room', 'b-food', 'b-road', 'b-misc'];
+  const FIELDS = ['p-dest', 'p-from', 'p-date', 'p-days', 'p-adults', 'p-kids', 'p-stay', 'p-mode', 'p-flex', 'b-room', 'b-food', 'b-road', 'b-misc'];
   let plan = null; // { dest, from, date, adults, kids, stay, days: [text] }
 
   const el = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
@@ -53,7 +53,17 @@
       : [el('li', { textContent: 'No ' + plan.stay.toLowerCase() + ' on our list here yet. Ask us for options.' })]));
     $('p-pack').replaceChildren(...t.pack.map(x => el('li', { textContent: x })));
     $('p-fares').replaceChildren(...t.travel.map(([m, r, price]) => el('li', { className: m === $('p-mode').value ? 'picked' : '' }, m + ', ' + r + ': ' + price)));
+    mine();
     budget();
+  }
+
+  // Links to check fares from the visitor's own city
+  function mine() {
+    const from = plan.from, box = $('p-mine');
+    if (!from || /^(new )?delhi$/i.test(from)) { box.replaceChildren(); return; }
+    const q = w => encodeURIComponent(w + ' from ' + from + ' to ' + plan.dest);
+    const a = (text, href) => el('a', { textContent: text, href, target: '_blank', rel: 'noopener' });
+    box.replaceChildren(el('b', { textContent: 'Starting from ' + from + '? Check fares:' }), a('Flights', 'https://www.google.com/travel/flights?q=' + q('Flights')), a('Trains', 'https://www.google.com/search?q=' + q('Train fare')), a('Buses', 'https://www.google.com/search?q=' + q('Bus fare')));
   }
 
   function row(text, i) {
@@ -77,11 +87,12 @@
     const s = total(), n = plan.adults + plan.kids;
     $('b-total').textContent = s ? 'Your estimate: ' + inr(s) + ' in total, ' + inr(s / n) + ' per person (' + count(rooms(), 'room') + ', ' + count(nights(), 'night') + ').' : '';
   }
-  const planText = () => [plan.dest + ', ' + count(plan.days.length, 'day') + ', ' + people(), ...plan.days.map((d, i) => 'Day ' + (i + 1) + (plan.date ? ' (' + dateOf(i) + ')' : '') + ': ' + (d.trim() || 'Free day')), $('p-mode').value ? 'Travel by: ' + $('p-mode').value : '', total() ? 'My budget estimate: ' + inr(total()) : ''].filter(Boolean).join('\n');
+  const planText = () => [plan.dest + ', ' + count(plan.days.length, 'day') + ', ' + people(), ...plan.days.map((d, i) => 'Day ' + (i + 1) + (plan.date ? ' (' + dateOf(i) + ')' : '') + ': ' + (d.trim() || 'Free day')), $('p-flex').value ? 'Date flexibility: ' + $('p-flex').value : '', $('p-mode').value ? 'Travel by: ' + $('p-mode').value : '', total() ? 'My budget estimate: ' + inr(total()) : ''].filter(Boolean).join('\n');
 
   $('pform').addEventListener('submit', e => { e.preventDefault(); if (build()) { changed(); $('p-title').focus({ preventScroll: true }); $('p-out').scrollIntoView({ block: 'nearest' }); } });
   $('p-dest').addEventListener('change', () => { const t = T[$('p-dest').value]; if (t) $('p-days').value = core(t); });
   $('p-mode').addEventListener('change', () => { if (plan) { draw(); changed(); } save(); });
+  $('p-flex').addEventListener('change', () => { if (plan) changed(); save(); });
   $('p-add').addEventListener('click', () => { plan.days.push('Free day to rest or explore'); edited(); });
   $('p-reset').addEventListener('click', () => { const t = T[plan.dest]; plan.days = makeDays(t, Math.max(plan.days.length, core(t))); edited(); });
   ['b-room', 'b-food', 'b-road', 'b-misc'].forEach(i => $(i).addEventListener('input', () => { budget(); save(); }));
@@ -89,7 +100,7 @@
   $('p-send').addEventListener('click', () => {
     $('r-dest').value = plan.dest; if (plan.from) $('r-from').value = plan.from; $('r-date').value = plan.date;
     $('r-days').value = plan.days.length; $('r-pax').value = plan.adults + plan.kids;
-    $('r-mode').value = $('p-mode').value; window.attachPlan(planText()); $('p-status2').textContent = '';
+    $('r-mode').value = $('p-mode').value; $('r-flex').value = $('p-flex').value; window.attachPlan(planText()); $('p-status2').textContent = '';
     $('book').scrollIntoView();
   });
 
