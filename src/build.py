@@ -2,6 +2,7 @@
 import json, sys, pathlib, html
 from urllib.parse import quote
 from stays import STAYS, TOWNS
+from planner import trips, SECTION
 
 DOMAIN = (sys.argv[1] if len(sys.argv) > 1 else "").rstrip("/")
 OUT = pathlib.Path(__file__).resolve().parent.parent
@@ -104,7 +105,7 @@ def head(title, desc, path, root, schema, keywords):
 <head>
 <meta charset="utf-8">
 <title>{e(title)}</title>
-<meta name="claude:search" content="Travel booking website with destination guides, a trip request form and FAQs for pilgrimage and holiday tours in India. Teal and amber travel agency design.">
+<meta name="claude:search" content="Travel booking website with a day-by-day travel planner, destination guides, a trip request form and FAQs for pilgrimage and holiday tours in India. Teal and amber travel agency design.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="{e(desc)}">
 <meta name="keywords" content="{e(keywords)}">
@@ -130,7 +131,7 @@ LOGO = '<svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><circ
 def nav(home):
     return f'''<div class="brandbar"><div class="wrap">
 <a class="logo" href="{home or "#top"}">{LOGO}{e(NAME)}</a>
-<nav aria-label="Main"><a href="{home}#destinations">Destinations</a><a href="{home}#how">How it works</a><a href="{home}#book">Book a trip</a><a href="{home}#faq">FAQ</a><a href="{home}#contact">Contact</a></nav>
+<nav aria-label="Main"><a href="{home}#destinations">Destinations</a><a href="{home}#planner">Travel planner</a><a href="{home}#how">How it works</a><a href="{home}#book">Book a trip</a><a href="{home}#faq">FAQ</a><a href="{home}#contact">Contact</a></nav>
 </div></div>
 '''
 
@@ -152,7 +153,7 @@ cards = "".join(f'''<article class="card dest" data-cat="{e(d[3])}">{art(d[6],d[
 <p class="meta">{e(d[2])} · {e(d[4])}</p><p>{e(d[8])}</p>
 <details><summary>Sample plan and best time</summary><p class="meta">Best time: {e(d[5])}</p><ol>{"".join(f"<li>{e(x)}</li>" for x in d[11])}</ol></details>
 <details><summary>Hotels and homestays</summary><ul>{"".join(f"<li>{e(x[0])} <span class='meta'>({x[2]}, {e(x[1])})</span></li>" for x in STAYS[d[0]])}</ul><p class="meta"><a href="destinations/{d[0]}.html#stays">Maps, reviews and Airbnb links</a></p></details>
-<button type="button" class="primary book" data-dest="{e(d[1])}">Get a quote</button></div></article>''' for d in D)
+<div class="actions end2"><button type="button" class="primary plan" data-dest="{e(d[1])}">Plan this trip</button><button type="button" class="book" data-dest="{e(d[1])}">Get a quote</button></div></div></article>''' for d in D)
 options = "".join(f"<option>{e(d[1])}</option>" for d in D) + "<option>Somewhere else</option>"
 
 schema = [ORG,
@@ -162,9 +163,9 @@ schema = [ORG,
 HOT = '<script type="module">' + (pathlib.Path(__file__).parent / "hot.js").read_text().strip() + '</script>'
 
 index = head(f"{NAME} | Char Dham, Kedarnath and India Tour Packages",
- "Book Char Dham, Kedarnath, Kashi, Kashmir, Himachal, Rajasthan and Kerala tour packages with Rudrapath Tour & Travels. Custom itineraries and free quotes.",
+ "Book Char Dham, Kedarnath, Kashi, Kashmir, Himachal, Rajasthan and Kerala tour packages with Rudrapath Tour & Travels. Free travel planner and quotes.",
  "", "", schema,
- "Rudrapath Tour and Travels, travel booking, tour packages India, Char Dham Yatra package, Kedarnath tour, Kashi Ayodhya tour, Kashmir tour package, Manali package, Rajasthan tour, Kerala holiday") + nav("") + f'''
+ "Rudrapath Tour and Travels, travel booking, travel planner, India trip planner, tour packages India, Char Dham Yatra package, Kedarnath tour, Kashi Ayodhya tour, Kashmir tour package, Manali package, Rajasthan tour, Kerala holiday") + nav("") + f'''
 <header class="top" id="top"><div class="wrap">
 <h1>Char Dham yatra and India tour packages, planned for you</h1>
 <p>Pick a destination and tell us your dates. Rudrapath Tour &amp; Travels sends back an itinerary and a quote before you pay anything.</p>
@@ -179,8 +180,8 @@ index = head(f"{NAME} | Char Dham, Kedarnath and India Tour Packages",
 <section class="blk" id="destinations"><h2>Popular destinations</h2><p class="sub">Pilgrimage yatras and holidays. Each plan can be changed to suit you.</p>
 <div class="chips" role="group" aria-label="Filter destinations">{"".join(f'<button type="button" class="filter" data-cat="{e(c)}" aria-pressed="{str(c=="All").lower()}">{e(c)}</button>' for c in cats)}</div>
 <div class="cards">{cards}</div></section>
-<section class="blk" id="how"><h2>How booking works</h2><div class="steps">
-<div class="panel"><b>1. Send your request</b><p>Destination, dates, group size and hotel preference.</p></div>
+{SECTION.replace("{options}", options)}<section class="blk" id="how"><h2>How booking works</h2><div class="steps">
+<div class="panel"><b>1. Plan and send your request</b><p>Use the travel planner or go straight to the booking form.</p></div>
 <div class="panel"><b>2. Get your plan and quote</b><p>Check the day-by-day plan, inclusions and cancellation terms.</p></div>
 <div class="panel"><b>3. Confirm and travel</b><p>Approve the quote to confirm your booking.</p></div></div></section>
 <section class="blk" id="book"><h2>Book your trip</h2><p class="sub">Nothing is charged at this step.</p>
@@ -196,6 +197,7 @@ index = head(f"{NAME} | Char Dham, Kedarnath and India Tour Packages",
 <div class="f c6"><label for="r-name">Your name</label><input type="text" id="r-name" name="name" autocomplete="name" required></div>
 <div class="f c6"><label for="r-phone">Mobile number</label><input type="tel" id="r-phone" name="phone" autocomplete="tel" required></div>
 <div class="f c12"><label for="r-notes">Anything else</label><textarea id="r-notes" name="notes" placeholder="Helicopter booking, wheelchair help, vegetarian meals"></textarea></div>
+<div class="c12" id="r-planbox" hidden><label for="r-plan" class="legend">Your plan, sent with this request</label><textarea id="r-plan" name="plan" rows="8" readonly></textarea><button type="button" id="r-unplan">Remove plan</button></div>
 <div class="c12 actions"><button type="submit" class="primary" id="r-send">Send trip request</button><span class="status" id="r-status" role="status"></span></div>
 <div class="c12" id="r-fallback" hidden><label for="r-text" class="legend">Your request. Press Send in your email, or copy this and message it to us.</label><textarea id="r-text" readonly rows="10"></textarea>
 <div class="actions"><a class="btn primary" id="r-mail" hidden>Open email app</a><a class="btn" id="r-gmail" target="_blank" rel="noopener" hidden>Open in Gmail</a><button type="button" id="r-copy">Copy request</button><a class="btn" href="{IG}" target="_blank" rel="noopener">Open Instagram</a></div></div>
@@ -205,7 +207,7 @@ index = head(f"{NAME} | Char Dham, Kedarnath and India Tour Packages",
 <section class="blk" id="contact"><h2>Contact us</h2><p class="sub">Questions before you book? Message us.</p>
 <div class="cards"><div class="panel"><h3>Instagram</h3><p><a href="{IG}" target="_blank" rel="noopener">@rudrapath_tour_travels</a></p></div></div><div class="cards" id="contact-extra"></div></section>
 </main>
-''' + foot("", "destinations/") + HOT + "\n</body>\n</html>\n"
+''' + foot("", "destinations/") + '<script src="trips.js"></script>\n<script src="planner.js"></script>\n' + HOT + "\n</body>\n</html>\n"
 (OUT / "index.html").write_text(index)
 
 for d in D:
@@ -226,11 +228,12 @@ for d in D:
 <section class="blk"><h2>How to reach {e(name)}</h2><p>{e(get)}</p></section>
 <section class="blk" id="stays"><h2>Hotels and homestays for {e(name)}</h2>{stays_block(slug)}</section>
 <section class="blk"><h2>Sample itinerary</h2><ol>{"".join(f"<li>{e(x)}</li>" for x in plan)}</ol><p class="meta">The plan changes with your dates, starting city and weather.</p>
-<p><a class="btn primary" href="../index.html#book">Get a quote for {e(name)}</a></p></section>
+<p class="actions"><a class="btn primary" href="../index.html#plan-{slug}">Plan my {e(name)} trip</a><a class="btn" href="../index.html#book">Get a quote</a></p></section>
 </main>
 ''' + foot("../", "") + "</body>\n</html>\n"
     (OUT / path).write_text(page)
 
+(OUT/"trips.js").write_text("// Generated by src/build.py from src/planner.py\nwindow.TRIPS = " + json.dumps(trips(D, STAYS), ensure_ascii=False, indent=1) + ";\n")
 base = DOMAIN or "https://YOUR-DOMAIN"
 urls = [""] + [f"destinations/{d[0]}.html" for d in D]
 (OUT/"sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"  <url><loc>{base}/{u}</loc></url>\n" for u in urls) + "</urlset>\n")

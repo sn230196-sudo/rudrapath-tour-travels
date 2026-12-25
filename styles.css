@@ -57,3 +57,17 @@ footer{margin-top:50px;padding-bottom:50px;color:var(--muted);font-size:.92rem}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 #r-fallback .actions{margin-top:4px}
 .links{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.93rem}.stay h3{margin-top:8px}.stay p{margin:4px 0}
+#p-out{display:grid;gap:14px;margin-top:14px}
+#p-out p{margin:0 0 8px}
+.note{background:var(--soft);border-left:4px solid var(--sun);border-radius:8px;padding:10px 14px}
+.pday{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.pday .n{display:flex;flex-direction:column}
+.tools{display:flex;gap:4px}
+.tools button{min-width:44px;padding:8px}
+button:disabled{opacity:.4;cursor:default}
+#p-out .actions{margin-top:10px}
+.bud{display:grid;grid-template-columns:minmax(0,1fr) 7.5em;gap:8px;align-items:center;margin-bottom:10px}
+#b-total{font-weight:600}
+.end2{margin-top:auto}
+#r-planbox button{margin-top:8px}
+@media (max-width:760px){.pday{grid-template-columns:1fr auto}.pday input{grid-column:1/-1;grid-row:2}.pday .n{flex-direction:row;gap:8px;align-items:baseline}}

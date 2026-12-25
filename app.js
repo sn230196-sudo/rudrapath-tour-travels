@@ -18,16 +18,22 @@
 
   const form = $('rform');
   if (!form) return;
-  const toForm = () => $('book').scrollIntoView({ behavior: 'smooth' });
+  const toForm = () => $('book').scrollIntoView();
   const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   $('s-date').min = $('r-date').min = today;
 
   $('search').addEventListener('submit', e => {
     e.preventDefault();
+    if (window.planTrip && window.TRIPS[$('s-dest').value]) { window.planTrip($('s-dest').value, $('s-date').value, $('s-pax').value); return; }
     $('r-dest').value = $('s-dest').value; $('r-date').value = $('s-date').value; $('r-pax').value = $('s-pax').value;
-    toForm();
+    window.attachPlan(''); toForm();
   });
-  document.querySelectorAll('.book').forEach(b => b.addEventListener('click', () => { $('r-dest').value = b.dataset.dest; toForm(); }));
+  document.querySelectorAll('.book').forEach(b => b.addEventListener('click', () => { if ($('r-dest').value !== b.dataset.dest) window.attachPlan(''); $('r-dest').value = b.dataset.dest; toForm(); }));
+  document.querySelectorAll('.plan').forEach(b => b.addEventListener('click', () => window.planTrip(b.dataset.dest)));
+  window.attachPlan = t => { $('r-plan').value = t; $('r-planbox').hidden = !t; $('r-fallback').hidden = true; status(''); };
+  window.attachedPlan = () => $('r-plan').value;
+  $('r-unplan').addEventListener('click', () => window.attachPlan(''));
+  $('r-dest').addEventListener('change', () => window.attachPlan(''));
   document.querySelectorAll('.filter').forEach(b => b.addEventListener('click', () => {
     document.querySelectorAll('.filter').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
     document.querySelectorAll('.dest').forEach(c => { c.hidden = b.dataset.cat !== 'All' && c.dataset.cat !== b.dataset.cat; });
@@ -35,7 +41,8 @@
 
   const text = () => ['Trip request for Rudrapath Tour & Travels',
     ...[['Destination', 'r-dest'], ['From', 'r-from'], ['Date', 'r-date'], ['Days', 'r-days'], ['Travellers', 'r-pax'], ['Hotel', 'r-hotel'], ['Trip type', 'r-type'], ['Name', 'r-name'], ['Mobile', 'r-phone'], ['Notes', 'r-notes']]
-      .map(([k, id]) => $(id).value.trim() && k + ': ' + $(id).value.trim()).filter(Boolean)].join('\n');
+      .map(([k, id]) => $(id).value.trim() && k + ': ' + $(id).value.trim()).filter(Boolean),
+    ...($('r-plan').value ? ['', 'My plan', $('r-plan').value] : [])].join('\n');
   const status = (msg, cls) => { $('r-status').textContent = msg; $('r-status').className = 'status ' + (cls || ''); };
   const fillEmail = () => {
     if (!S.email) return;
@@ -53,7 +60,7 @@
       try {
         const res = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(new FormData(form)).toString() });
         if (!res.ok) throw new Error(res.status);
-        form.reset(); $('r-fallback').hidden = true; status('Request sent. We will contact you with a plan and quote.', 'ok'); return;
+        form.reset(); window.attachPlan(''); status('Request sent. We will contact you with a plan and quote.', 'ok'); return;
       } catch (err) { fallback('That did not send. Please copy your request and message it to us.'); return; }
     }
     if (S.whatsapp) {
