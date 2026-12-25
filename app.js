@@ -37,7 +37,14 @@
     ...[['Destination', 'r-dest'], ['From', 'r-from'], ['Date', 'r-date'], ['Days', 'r-days'], ['Travellers', 'r-pax'], ['Hotel', 'r-hotel'], ['Trip type', 'r-type'], ['Name', 'r-name'], ['Mobile', 'r-phone'], ['Notes', 'r-notes']]
       .map(([k, id]) => $(id).value.trim() && k + ': ' + $(id).value.trim()).filter(Boolean)].join('\n');
   const status = (msg, cls) => { $('r-status').textContent = msg; $('r-status').className = 'status ' + (cls || ''); };
-  const fallback = msg => { $('r-text').value = text(); $('r-fallback').hidden = false; status(msg); };
+  const fillEmail = () => {
+    if (!S.email) return;
+    const subject = encodeURIComponent('Trip request: ' + $('r-dest').value + ', ' + $('r-name').value.trim()), body = encodeURIComponent(text().replace(/\n/g, '\r\n'));
+    $('r-mail').href = 'mailto:' + S.email + '?subject=' + subject + '&body=' + body;
+    $('r-gmail').href = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(S.email) + '&su=' + subject + '&body=' + body;
+    $('r-mail').hidden = $('r-gmail').hidden = false;
+  };
+  const fallback = msg => { fillEmail(); $('r-text').value = text(); $('r-fallback').hidden = false; status(msg); };
 
   form.addEventListener('submit', async e => {
     e.preventDefault();
@@ -52,6 +59,9 @@
     if (S.whatsapp) {
       fallback('Opening WhatsApp. Press send there to reach us.');
       const a = document.createElement('a'); a.href = 'https://wa.me/' + S.whatsapp + '?text=' + encodeURIComponent(text()); a.target = '_blank'; a.rel = 'noopener'; document.body.append(a); a.click(); a.remove();
+    } else if (S.email) {
+      fallback('One more step: press Send in your email to reach us at ' + S.email + '. If your email did not open, use a button below.');
+      $('r-mail').click();
     } else fallback('Not sent yet. Copy the request below and send it to us.');
   });
   $('r-copy').addEventListener('click', async () => {
