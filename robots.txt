@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://sn230196-sudo.github.io/rudrapath-tour-travels/sitemap.xml

@@ -1,0 +1,61 @@
+(() => {
+  const S = window.SITE || {};
+  const $ = id => document.getElementById(id);
+
+  const extra = $('contact-extra');
+  if (extra) {
+    [['Phone', S.phone, S.phone && 'tel:' + S.phone.replace(/[^+\d]/g, '')],
+     ['WhatsApp', S.whatsapp && '+' + S.whatsapp, S.whatsapp && 'https://wa.me/' + S.whatsapp],
+     ['Email', S.email, S.email && 'mailto:' + S.email],
+     ['Office', S.address, '']].filter(x => x[1]).forEach(([title, text, href]) => {
+      const card = document.createElement('div'); card.className = 'panel';
+      const h = document.createElement('h3'); h.textContent = title;
+      const p = document.createElement('p');
+      const v = document.createElement(href ? 'a' : 'span'); v.textContent = text; if (href) v.href = href;
+      p.append(v); card.append(h, p); extra.append(card);
+    });
+  }
+
+  const form = $('rform');
+  if (!form) return;
+  const toForm = () => $('book').scrollIntoView({ behavior: 'smooth' });
+  const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  $('s-date').min = $('r-date').min = today;
+
+  $('search').addEventListener('submit', e => {
+    e.preventDefault();
+    $('r-dest').value = $('s-dest').value; $('r-date').value = $('s-date').value; $('r-pax').value = $('s-pax').value;
+    toForm();
+  });
+  document.querySelectorAll('.book').forEach(b => b.addEventListener('click', () => { $('r-dest').value = b.dataset.dest; toForm(); }));
+  document.querySelectorAll('.filter').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.filter').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    document.querySelectorAll('.dest').forEach(c => { c.hidden = b.dataset.cat !== 'All' && c.dataset.cat !== b.dataset.cat; });
+  }));
+
+  const text = () => ['Trip request for Rudrapath Tour & Travels',
+    ...[['Destination', 'r-dest'], ['From', 'r-from'], ['Date', 'r-date'], ['Days', 'r-days'], ['Travellers', 'r-pax'], ['Hotel', 'r-hotel'], ['Trip type', 'r-type'], ['Name', 'r-name'], ['Mobile', 'r-phone'], ['Notes', 'r-notes']]
+      .map(([k, id]) => $(id).value.trim() && k + ': ' + $(id).value.trim()).filter(Boolean)].join('\n');
+  const status = (msg, cls) => { $('r-status').textContent = msg; $('r-status').className = 'status ' + (cls || ''); };
+  const fallback = msg => { $('r-text').value = text(); $('r-fallback').hidden = false; status(msg); };
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    if ($('r-phone').value.replace(/\D/g, '').length < 7) { status('Enter a valid mobile number.', 'err'); $('r-phone').focus(); return; }
+    if (S.netlifyForms) {
+      try {
+        const res = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(new FormData(form)).toString() });
+        if (!res.ok) throw new Error(res.status);
+        form.reset(); $('r-fallback').hidden = true; status('Request sent. We will contact you with a plan and quote.', 'ok'); return;
+      } catch (err) { fallback('That did not send. Please copy your request and message it to us.'); return; }
+    }
+    if (S.whatsapp) {
+      fallback('Opening WhatsApp. Press send there to reach us.');
+      const a = document.createElement('a'); a.href = 'https://wa.me/' + S.whatsapp + '?text=' + encodeURIComponent(text()); a.target = '_blank'; a.rel = 'noopener'; document.body.append(a); a.click(); a.remove();
+    } else fallback('Not sent yet. Copy the request below and send it to us.');
+  });
+  $('r-copy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText($('r-text').value); status('Copied. Now paste it in a message to us.', 'ok'); }
+    catch (err) { $('r-text').select(); status('Select the text and copy it.', 'err'); }
+  });
+})();
