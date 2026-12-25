@@ -6,7 +6,6 @@
   if (extra) {
     [['Phone', S.phone, S.phone && 'tel:' + S.phone.replace(/[^+\d]/g, '')],
      ['WhatsApp', S.whatsapp && '+' + S.whatsapp, S.whatsapp && 'https://wa.me/' + S.whatsapp],
-     ['Email', S.email, S.email && 'mailto:' + S.email],
      ['Office', S.address, '']].filter(x => x[1]).forEach(([title, text, href]) => {
       const card = document.createElement('div'); card.className = 'panel';
       const h = document.createElement('h3'); h.textContent = title;
@@ -46,11 +45,6 @@
   const status = (msg, cls) => { $('r-status').textContent = msg; $('r-status').className = 'status ' + (cls || ''); };
   const fillLinks = () => {
     if (S.whatsapp) { $('r-wa').href = 'https://wa.me/' + S.whatsapp + '?text=' + encodeURIComponent(text()); $('r-wa').hidden = false; }
-    if (!S.email) return;
-    const subject = encodeURIComponent('Trip request: ' + $('r-dest').value + ', ' + $('r-name').value.trim()), body = encodeURIComponent(text().replace(/\n/g, '\r\n'));
-    $('r-mail').href = 'mailto:' + S.email + '?subject=' + subject + '&body=' + body;
-    $('r-gmail').href = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(S.email) + '&su=' + subject + '&body=' + body;
-    $('r-mail').hidden = $('r-gmail').hidden = false;
   };
   const fallback = msg => { fillLinks(); $('r-text').value = text(); $('r-fallback').hidden = false; status(msg); };
 
@@ -67,9 +61,6 @@
     if (S.whatsapp) {
       fallback('One more step: press Send in WhatsApp to reach us. If WhatsApp did not open, use a button below.');
       $('r-wa').click();
-    } else if (S.email) {
-      fallback('One more step: press Send in your email to reach us at ' + S.email + '. If your email did not open, use a button below.');
-      $('r-mail').click();
     } else fallback('Not sent yet. Copy the request below and send it to us.');
   });
   $('r-copy').addEventListener('click', async () => {
