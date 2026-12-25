@@ -24,13 +24,14 @@ P = {
   "+1|Arrive in Kochi and explore Fort Kochi","Kochi to Munnar","Munnar sightseeing","+2|Eravikulam National Park and tea museum","Drive to Thekkady","Alleppey houseboat","+3|Extra beach day in Varkala or Kovalam","Beach day and departure"]),
 }
 def trips(D, STAYS):
+    from prices import PRICES
     out = {}
     for d in D:
         p = P[d[0]]
         assert [x for x in p["days"] if not x.startswith("+")] == d[11], d[0]
         days = [dict(t=x.split("|")[1], extra=int(x[1])) if x.startswith("+") else dict(t=x, extra=0) for x in p["days"]]
         out[d[1]] = dict(slug=d[0], best=d[5], reach=d[10], good=p["good"], closed=p["closed"], closedNote=p["closedNote"],
-                         note=p["note"], pack=p["pack"], days=days, stays=[[s[0], s[1], s[2]] for s in STAYS[d[0]]])
+                         note=p["note"], pack=p["pack"], days=days, travel=[[t[0], t[1], t[2]] for t in PRICES[d[0]]["travel"]], stays=[[s[0], s[1], s[2]] for s in STAYS[d[0]]])
     return out
 SECTION = '''<section class="blk" id="planner"><h2>Travel planner</h2><p class="sub">Build a day-by-day plan, change it to suit you, then send it to us for a quote.</p>
 <form class="panel form" id="pform">
@@ -41,6 +42,7 @@ SECTION = '''<section class="blk" id="planner"><h2>Travel planner</h2><p class="
 <div class="f c3"><label for="p-adults">Adults</label><input type="number" id="p-adults" min="1" max="60" value="2"></div>
 <div class="f c3"><label for="p-kids">Children</label><input type="number" id="p-kids" min="0" max="30" value="0"></div>
 <div class="f c3"><label for="p-stay">Where to stay</label><select id="p-stay"><option value="">Hotels and homestays</option><option value="Hotel">Hotels</option><option value="Homestay">Homestays</option></select></div>
+<div class="f c4"><label for="p-mode">Travel by</label><select id="p-mode"><option value="">Not decided</option><option>Flight</option><option>Train</option><option>Bus</option></select></div>
 <div class="c12 actions"><button type="submit" class="primary">Build my plan</button><span class="status" id="p-status" role="status"></span></div>
 </form>
 <div id="p-out" hidden>
@@ -48,6 +50,7 @@ SECTION = '''<section class="blk" id="planner"><h2>Travel planner</h2><p class="
 <div id="p-list"></div>
 <div class="actions"><button type="button" id="p-add">Add a day</button><button type="button" id="p-reset">Reset plan</button></div></div>
 <div class="steps">
+<div class="panel"><h3>Fares from Delhi</h3><ul id="p-fares"></ul><p class="meta">One way per adult, from other companies' online listings on 25 December 2026. Not our prices.</p></div>
 <div class="panel"><h3>Places to stay</h3><ul id="p-stays"></ul><p class="meta">Suggestions only. Check reviews and availability before you decide.</p></div>
 <div class="panel"><h3>What to pack</h3><ul id="p-pack"></ul></div>
 <div class="panel"><h3>Budget calculator</h3><p class="meta">Enter your own estimates in rupees. Your quote gives the real price.</p>

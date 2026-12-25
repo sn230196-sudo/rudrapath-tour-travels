@@ -61,6 +61,23 @@ window.TRIPS = {
     "extra": 0
    }
   ],
+  "travel": [
+   [
+    "Train",
+    "Delhi to Haridwar",
+    "₹210 to ₹1,600"
+   ],
+   [
+    "Bus",
+    "Delhi to Haridwar",
+    "₹260 to ₹1,500"
+   ],
+   [
+    "Flight",
+    "Delhi to Dehradun, then road",
+    "₹3,800 to ₹7,000"
+   ]
+  ],
   "stays": [
    [
     "Hotel Raibaar Resort",
@@ -169,6 +186,23 @@ window.TRIPS = {
     "extra": 3
    }
   ],
+  "travel": [
+   [
+    "Train",
+    "Delhi to Haridwar",
+    "₹210 to ₹1,600"
+   ],
+   [
+    "Bus",
+    "Delhi to Haridwar",
+    "₹260 to ₹1,500"
+   ],
+   [
+    "Flight",
+    "Delhi to Dehradun, then road",
+    "₹3,800 to ₹7,000"
+   ]
+  ],
   "stays": [
    [
     "Camp Nirvana Yamunotri",
@@ -248,6 +282,23 @@ window.TRIPS = {
     "extra": 0
    }
   ],
+  "travel": [
+   [
+    "Train",
+    "Delhi to Varanasi",
+    "from ₹400"
+   ],
+   [
+    "Bus",
+    "Delhi to Varanasi",
+    "from ₹1,062"
+   ],
+   [
+    "Flight",
+    "Delhi to Varanasi",
+    "from ₹4,920"
+   ]
+  ],
   "stays": [
    [
     "BrijRama Palace",
@@ -325,6 +376,23 @@ window.TRIPS = {
     "t": "Return to Indore",
     "extra": 0
    }
+  ],
+  "travel": [
+   [
+    "Train",
+    "Delhi to Ujjain",
+    "₹455 to ₹2,705"
+   ],
+   [
+    "Bus",
+    "Delhi to Ujjain",
+    "₹600 to ₹2,400"
+   ],
+   [
+    "Flight",
+    "Delhi to Indore, then road",
+    "from ₹5,825"
+   ]
   ],
   "stays": [
    [
@@ -408,6 +476,23 @@ window.TRIPS = {
     "t": "Mughal gardens and departure",
     "extra": 0
    }
+  ],
+  "travel": [
+   [
+    "Train",
+    "Jammu to Srinagar only (Vande Bharat); add your fare to Jammu",
+    "₹855 to ₹1,020"
+   ],
+   [
+    "Bus",
+    "Jammu to Srinagar only; add your fare to Jammu",
+    "₹499 to ₹5,832"
+   ],
+   [
+    "Flight",
+    "Delhi to Srinagar",
+    "₹5,765 to ₹7,086"
+   ]
   ],
   "stays": [
    [
@@ -495,6 +580,13 @@ window.TRIPS = {
     "extra": 0
    }
   ],
+  "travel": [
+   [
+    "Bus",
+    "Delhi to Manali, Volvo AC",
+    "₹1,000 to ₹2,000"
+   ]
+  ],
   "stays": [
    [
     "The Oberoi Cecil",
@@ -581,6 +673,23 @@ window.TRIPS = {
     "t": "Lake Pichola and departure",
     "extra": 0
    }
+  ],
+  "travel": [
+   [
+    "Train",
+    "Delhi to Jaipur",
+    "₹690 to ₹1,825"
+   ],
+   [
+    "Bus",
+    "Delhi to Jaipur",
+    "₹300 to ₹900"
+   ],
+   [
+    "Flight",
+    "Delhi to Jaipur",
+    "₹2,300 to ₹3,000"
+   ]
   ],
   "stays": [
    [
@@ -670,6 +779,18 @@ window.TRIPS = {
     "t": "Beach day and departure",
     "extra": 0
    }
+  ],
+  "travel": [
+   [
+    "Train",
+    "Delhi to Ernakulam (Kochi)",
+    "₹910 to ₹2,420"
+   ],
+   [
+    "Flight",
+    "Delhi to Kochi",
+    "₹6,500 to ₹10,000"
+   ]
   ],
   "stays": [
    [

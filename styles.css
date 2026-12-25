@@ -71,3 +71,8 @@ button:disabled{opacity:.4;cursor:default}
 .end2{margin-top:auto}
 #r-planbox button{margin-top:8px}
 @media (max-width:760px){.pday{grid-template-columns:1fr auto}.pday input{grid-column:1/-1;grid-row:2}.pday .n{flex-direction:row;gap:8px;align-items:baseline}}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.92rem;margin:8px 0}
+caption{text-align:left;font-weight:700;padding:4px 0}
+th,td{text-align:left;vertical-align:top;padding:6px 8px 6px 0;border-top:1px solid var(--line);font-weight:400}
+.picked{font-weight:700}

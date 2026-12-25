@@ -2,6 +2,7 @@
 import json, sys, pathlib, html
 from urllib.parse import quote
 from stays import STAYS, TOWNS
+from prices import PRICES, CHECKED
 from planner import trips, SECTION
 
 DOMAIN = (sys.argv[1] if len(sys.argv) > 1 else "").rstrip("/")
@@ -84,6 +85,22 @@ def stays_block(slug):
     return (f'<div class="steps">{rows}</div>{more}<p class="meta">These are suggestions, not partners, and we have not inspected them. '
             'Check current ratings, prices and availability on the linked sites.</p>')
 
+NOTICE = (f"These are other companies' online prices seen on {CHECKED}, not our prices. Some may be out of date. "
+          "Fares change daily. Ask us for your quote.")
+
+def price_block(slug):
+    p = PRICES[slug]
+    def table(cap, rows):
+        return (f'<div class="tablewrap"><table><caption>{cap}</caption><tbody>'
+                + "".join(f'<tr><th scope="row">{e(a)}</th><td><b>{e(b)}</b></td><td>{out(u, e(s))}</td></tr>' for a,b,s,u in rows)
+                + '</tbody></table></div>')
+    h = table("Travel, one way per adult", [(f"{m}: {r}", pr, s, u) for m,r,pr,s,u in p["travel"]])
+    missing = [m for m in ("Train","Bus","Flight") if m not in {t[0] for t in p["travel"]}]
+    if missing: h += f'<p class="meta">{" and ".join(missing)} fare: ask us.</p>'
+    h += table("Tour packages, per person", p["packages"])
+    h += table("Hotel, per night", [p["hotel"]]) if p["hotel"] else '<p class="meta">Hotel price: ask us.</p>'
+    return h + f'<p class="meta">{e(NOTICE)}</p>'
+
 def art(c1, c2, category):
     extra = {"Pilgrimage":'<path d="M170 118V78l30-34 30 34v40z" fill="#fff" opacity=".92"/><path d="M200 44V24l18 6-18 7" stroke="#f0b44c" stroke-width="3" fill="#f0b44c"/><path d="M192 118v-18a8 8 0 0116 0v18z" fill="'+c1+'"/>',
              "Heritage":'<path d="M130 118V76h14v-10h12v10h14v-18q30-34 60 0v18h14V66h12v10h14v42z" fill="#fff" opacity=".92"/>',
@@ -143,7 +160,7 @@ def foot(root, prefix):
 <script src="{root}app.js"></script>
 '''
 
-ORG = {"@context":"https://schema.org","@type":"TravelAgency","name":NAME,"sameAs":[IG],"areaServed":"IN","telephone":"+919932974706",
+ORG = {"@context":"https://schema.org","@type":"TravelAgency","name":NAME,"sameAs":[IG],"areaServed":"IN","telephone":"+919932974706","email":"rudrapathtourtravels@gmail.com",
        "description":"Tour and travel booking for pilgrimage yatras and holiday packages across India."}
 if DOMAIN: ORG.update({"url":DOMAIN+"/","image":DOMAIN+"/og.png"})
 
@@ -152,6 +169,7 @@ cards = "".join(f'''<article class="card dest" data-cat="{e(d[3])}">{art(d[6],d[
 <span class="tag">{e(d[3])}</span><h3><a href="destinations/{d[0]}.html">{e(d[1])} tour package</a></h3>
 <p class="meta">{e(d[2])} · {e(d[4])}</p><p>{e(d[8])}</p>
 <details><summary>Sample plan and best time</summary><p class="meta">Best time: {e(d[5])}</p><ol>{"".join(f"<li>{e(x)}</li>" for x in d[11])}</ol></details>
+<details><summary>Travel, package and hotel prices</summary>{price_block(d[0])}</details>
 <details><summary>Hotels and homestays</summary><ul>{"".join(f"<li>{e(x[0])} <span class='meta'>({x[2]}, {e(x[1])})</span></li>" for x in STAYS[d[0]])}</ul><p class="meta"><a href="destinations/{d[0]}.html#stays">Maps, reviews and Airbnb links</a></p></details>
 <div class="actions end2"><button type="button" class="primary plan" data-dest="{e(d[1])}">Plan this trip</button><button type="button" class="book" data-dest="{e(d[1])}">Get a quote</button></div></div></article>''' for d in D)
 options = "".join(f"<option>{e(d[1])}</option>" for d in D) + "<option>Somewhere else</option>"
@@ -192,15 +210,16 @@ index = head(f"{NAME} | Char Dham, Kedarnath and India Tour Packages",
 <div class="f c4"><label for="r-date">Travel date</label><input type="date" id="r-date" name="date"></div>
 <div class="f c4"><label for="r-days">Number of days</label><input type="number" id="r-days" name="days" min="1" max="60" value="5"></div>
 <div class="f c4"><label for="r-pax">Travellers</label><input type="number" id="r-pax" name="travellers" min="1" max="60" value="2"></div>
-<div class="f c6"><label for="r-hotel">Hotel preference</label><select id="r-hotel" name="hotel"><option>Budget</option><option selected>Standard</option><option>Deluxe</option><option>Dharamshala or homestay</option></select></div>
-<div class="f c6"><label for="r-type">Trip type</label><select id="r-type" name="type"><option>Family</option><option>Senior citizens</option><option>Couple</option><option>Friends or group</option><option>Solo</option><option>Business</option></select></div>
+<div class="f c4"><label for="r-mode">Travel by</label><select id="r-mode" name="mode"><option value="">Suggest the best</option><option>Flight</option><option>Train</option><option>Bus</option><option>I will arrange it</option></select></div>
+<div class="f c4"><label for="r-hotel">Hotel preference</label><select id="r-hotel" name="hotel"><option>Budget</option><option selected>Standard</option><option>Deluxe</option><option>Dharamshala or homestay</option></select></div>
+<div class="f c4"><label for="r-type">Trip type</label><select id="r-type" name="type"><option>Family</option><option>Senior citizens</option><option>Couple</option><option>Friends or group</option><option>Solo</option><option>Business</option></select></div>
 <div class="f c6"><label for="r-name">Your name</label><input type="text" id="r-name" name="name" autocomplete="name" required></div>
 <div class="f c6"><label for="r-phone">Mobile number</label><input type="tel" id="r-phone" name="phone" autocomplete="tel" required></div>
 <div class="f c12"><label for="r-notes">Anything else</label><textarea id="r-notes" name="notes" placeholder="Helicopter booking, wheelchair help, vegetarian meals"></textarea></div>
 <div class="c12" id="r-planbox" hidden><label for="r-plan" class="legend">Your plan, sent with this request</label><textarea id="r-plan" name="plan" rows="8" readonly></textarea><button type="button" id="r-unplan">Remove plan</button></div>
 <div class="c12 actions"><button type="submit" class="primary" id="r-send">Send trip request</button><span class="status" id="r-status" role="status"></span></div>
-<div class="c12" id="r-fallback" hidden><label for="r-text" class="legend">Your request. Send it on WhatsApp, or copy it.</label><textarea id="r-text" readonly rows="10"></textarea>
-<div class="actions"><a class="btn primary" id="r-wa" target="_blank" rel="noopener" hidden>Open WhatsApp</a><button type="button" id="r-copy">Copy request</button><a class="btn" href="{IG}" target="_blank" rel="noopener">Open Instagram</a></div></div>
+<div class="c12" id="r-fallback" hidden><label for="r-text" class="legend">Your request. Send it on WhatsApp or by email, or copy it.</label><textarea id="r-text" readonly rows="10"></textarea>
+<div class="actions"><a class="btn primary" id="r-wa" target="_blank" rel="noopener" hidden>Open WhatsApp</a><a class="btn" id="r-mail" hidden>Open email app</a><a class="btn" id="r-gmail" target="_blank" rel="noopener" hidden>Open in Gmail</a><button type="button" id="r-copy">Copy request</button><a class="btn" href="{IG}" target="_blank" rel="noopener">Open Instagram</a></div></div>
 </form></section>
 <section class="blk" id="faq"><h2>Frequently asked questions</h2>
 {"".join(f'<details class="panel qa"><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q,a in FAQ)}</section>
@@ -226,6 +245,7 @@ for d in D:
 <section class="blk"><h2>Trip at a glance</h2><div class="steps"><div class="panel"><b>Where</b><p>{e(region)}</p></div><div class="panel"><b>Duration</b><p>{e(days)}</p></div><div class="panel"><b>Best time</b><p>{e(best)}</p></div></div></section>
 <section class="blk"><h2>Highlights</h2><ul>{"".join(f"<li>{e(x)}</li>" for x in hi)}</ul></section>
 <section class="blk"><h2>How to reach {e(name)}</h2><p>{e(get)}</p></section>
+<section class="blk" id="prices"><h2>{e(name)} prices: train, bus, flight, packages</h2>{price_block(slug)}</section>
 <section class="blk" id="stays"><h2>Hotels and homestays for {e(name)}</h2>{stays_block(slug)}</section>
 <section class="blk"><h2>Sample itinerary</h2><ol>{"".join(f"<li>{e(x)}</li>" for x in plan)}</ol><p class="meta">The plan changes with your dates, starting city and weather.</p>
 <p class="actions"><a class="btn primary" href="../index.html#plan-{slug}">Plan my {e(name)} trip</a><a class="btn" href="../index.html#book">Get a quote</a></p></section>

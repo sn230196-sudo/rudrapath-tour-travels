@@ -2,7 +2,7 @@
   const T = window.TRIPS, $ = id => document.getElementById(id);
   if (!T || !$('pform')) return;
   const KEY = 'rudrapath.plan.v1', MAX = 20;
-  const FIELDS = ['p-dest', 'p-from', 'p-date', 'p-days', 'p-adults', 'p-kids', 'p-stay', 'b-room', 'b-food', 'b-road', 'b-misc'];
+  const FIELDS = ['p-dest', 'p-from', 'p-date', 'p-days', 'p-adults', 'p-kids', 'p-stay', 'p-mode', 'b-room', 'b-food', 'b-road', 'b-misc'];
   let plan = null; // { dest, from, date, adults, kids, stay, days: [text] }
 
   const el = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
@@ -52,6 +52,7 @@
     $('p-stays').replaceChildren(...(L.length ? L.map(([n, a, k]) => el('li', {}, el('a', { href: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(n + ' ' + a), target: '_blank', rel: 'noopener', textContent: n }), ' (' + k + ', ' + a + ')'))
       : [el('li', { textContent: 'No ' + plan.stay.toLowerCase() + ' on our list here yet. Ask us for options.' })]));
     $('p-pack').replaceChildren(...t.pack.map(x => el('li', { textContent: x })));
+    $('p-fares').replaceChildren(...t.travel.map(([m, r, price]) => el('li', { className: m === $('p-mode').value ? 'picked' : '' }, m + ', ' + r + ': ' + price)));
     budget();
   }
 
@@ -76,10 +77,11 @@
     const s = total(), n = plan.adults + plan.kids;
     $('b-total').textContent = s ? 'Your estimate: ' + inr(s) + ' in total, ' + inr(s / n) + ' per person (' + count(rooms(), 'room') + ', ' + count(nights(), 'night') + ').' : '';
   }
-  const planText = () => [plan.dest + ', ' + count(plan.days.length, 'day') + ', ' + people(), ...plan.days.map((d, i) => 'Day ' + (i + 1) + (plan.date ? ' (' + dateOf(i) + ')' : '') + ': ' + (d.trim() || 'Free day')), total() ? 'My budget estimate: ' + inr(total()) : ''].filter(Boolean).join('\n');
+  const planText = () => [plan.dest + ', ' + count(plan.days.length, 'day') + ', ' + people(), ...plan.days.map((d, i) => 'Day ' + (i + 1) + (plan.date ? ' (' + dateOf(i) + ')' : '') + ': ' + (d.trim() || 'Free day')), $('p-mode').value ? 'Travel by: ' + $('p-mode').value : '', total() ? 'My budget estimate: ' + inr(total()) : ''].filter(Boolean).join('\n');
 
   $('pform').addEventListener('submit', e => { e.preventDefault(); if (build()) { changed(); $('p-title').focus({ preventScroll: true }); $('p-out').scrollIntoView({ block: 'nearest' }); } });
   $('p-dest').addEventListener('change', () => { const t = T[$('p-dest').value]; if (t) $('p-days').value = core(t); });
+  $('p-mode').addEventListener('change', () => { if (plan) { draw(); changed(); } save(); });
   $('p-add').addEventListener('click', () => { plan.days.push('Free day to rest or explore'); edited(); });
   $('p-reset').addEventListener('click', () => { const t = T[plan.dest]; plan.days = makeDays(t, Math.max(plan.days.length, core(t))); edited(); });
   ['b-room', 'b-food', 'b-road', 'b-misc'].forEach(i => $(i).addEventListener('input', () => { budget(); save(); }));
@@ -87,7 +89,7 @@
   $('p-send').addEventListener('click', () => {
     $('r-dest').value = plan.dest; if (plan.from) $('r-from').value = plan.from; $('r-date').value = plan.date;
     $('r-days').value = plan.days.length; $('r-pax').value = plan.adults + plan.kids;
-    window.attachPlan(planText()); $('p-status2').textContent = '';
+    $('r-mode').value = $('p-mode').value; window.attachPlan(planText()); $('p-status2').textContent = '';
     $('book').scrollIntoView();
   });
 
