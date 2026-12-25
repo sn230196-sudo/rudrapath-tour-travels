@@ -143,7 +143,7 @@ def foot(root, prefix):
 <script src="{root}app.js"></script>
 '''
 
-ORG = {"@context":"https://schema.org","@type":"TravelAgency","name":NAME,"sameAs":[IG],"areaServed":"IN","email":"rudrapathtourtravels@gmail.com",
+ORG = {"@context":"https://schema.org","@type":"TravelAgency","name":NAME,"sameAs":[IG],"areaServed":"IN","telephone":"+919932974706","email":"rudrapathtourtravels@gmail.com",
        "description":"Tour and travel booking for pilgrimage yatras and holiday packages across India."}
 if DOMAIN: ORG.update({"url":DOMAIN+"/","image":DOMAIN+"/og.png"})
 
@@ -199,8 +199,8 @@ index = head(f"{NAME} | Char Dham, Kedarnath and India Tour Packages",
 <div class="f c12"><label for="r-notes">Anything else</label><textarea id="r-notes" name="notes" placeholder="Helicopter booking, wheelchair help, vegetarian meals"></textarea></div>
 <div class="c12" id="r-planbox" hidden><label for="r-plan" class="legend">Your plan, sent with this request</label><textarea id="r-plan" name="plan" rows="8" readonly></textarea><button type="button" id="r-unplan">Remove plan</button></div>
 <div class="c12 actions"><button type="submit" class="primary" id="r-send">Send trip request</button><span class="status" id="r-status" role="status"></span></div>
-<div class="c12" id="r-fallback" hidden><label for="r-text" class="legend">Your request. Press Send in your email, or copy this and message it to us.</label><textarea id="r-text" readonly rows="10"></textarea>
-<div class="actions"><a class="btn primary" id="r-mail" hidden>Open email app</a><a class="btn" id="r-gmail" target="_blank" rel="noopener" hidden>Open in Gmail</a><button type="button" id="r-copy">Copy request</button><a class="btn" href="{IG}" target="_blank" rel="noopener">Open Instagram</a></div></div>
+<div class="c12" id="r-fallback" hidden><label for="r-text" class="legend">Your request. Send it on WhatsApp or by email, or copy it.</label><textarea id="r-text" readonly rows="10"></textarea>
+<div class="actions"><a class="btn primary" id="r-wa" target="_blank" rel="noopener" hidden>Open WhatsApp</a><a class="btn" id="r-mail" hidden>Open email app</a><a class="btn" id="r-gmail" target="_blank" rel="noopener" hidden>Open in Gmail</a><button type="button" id="r-copy">Copy request</button><a class="btn" href="{IG}" target="_blank" rel="noopener">Open Instagram</a></div></div>
 </form></section>
 <section class="blk" id="faq"><h2>Frequently asked questions</h2>
 {"".join(f'<details class="panel qa"><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q,a in FAQ)}</section>

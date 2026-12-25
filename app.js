@@ -44,14 +44,15 @@
       .map(([k, id]) => $(id).value.trim() && k + ': ' + $(id).value.trim()).filter(Boolean),
     ...($('r-plan').value ? ['', 'My plan', $('r-plan').value] : [])].join('\n');
   const status = (msg, cls) => { $('r-status').textContent = msg; $('r-status').className = 'status ' + (cls || ''); };
-  const fillEmail = () => {
+  const fillLinks = () => {
+    if (S.whatsapp) { $('r-wa').href = 'https://wa.me/' + S.whatsapp + '?text=' + encodeURIComponent(text()); $('r-wa').hidden = false; }
     if (!S.email) return;
     const subject = encodeURIComponent('Trip request: ' + $('r-dest').value + ', ' + $('r-name').value.trim()), body = encodeURIComponent(text().replace(/\n/g, '\r\n'));
     $('r-mail').href = 'mailto:' + S.email + '?subject=' + subject + '&body=' + body;
     $('r-gmail').href = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(S.email) + '&su=' + subject + '&body=' + body;
     $('r-mail').hidden = $('r-gmail').hidden = false;
   };
-  const fallback = msg => { fillEmail(); $('r-text').value = text(); $('r-fallback').hidden = false; status(msg); };
+  const fallback = msg => { fillLinks(); $('r-text').value = text(); $('r-fallback').hidden = false; status(msg); };
 
   form.addEventListener('submit', async e => {
     e.preventDefault();
@@ -64,8 +65,8 @@
       } catch (err) { fallback('That did not send. Please copy your request and message it to us.'); return; }
     }
     if (S.whatsapp) {
-      fallback('Opening WhatsApp. Press send there to reach us.');
-      const a = document.createElement('a'); a.href = 'https://wa.me/' + S.whatsapp + '?text=' + encodeURIComponent(text()); a.target = '_blank'; a.rel = 'noopener'; document.body.append(a); a.click(); a.remove();
+      fallback('One more step: press Send in WhatsApp to reach us. If WhatsApp did not open, use a button below.');
+      $('r-wa').click();
     } else if (S.email) {
       fallback('One more step: press Send in your email to reach us at ' + S.email + '. If your email did not open, use a button below.');
       $('r-mail').click();
