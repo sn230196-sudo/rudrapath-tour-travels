@@ -4,5 +4,6 @@ window.SITE = {
   phone: "",         // as you want it displayed
   email: "rudrapathtourtravels@gmail.com", // booking requests are addressed here
   address: "",
+  upi: "",           // your UPI ID, shown in Payment options; leave empty to send it on WhatsApp
   netlifyForms: false // set true if you host on Netlify with form detection turned on
 };

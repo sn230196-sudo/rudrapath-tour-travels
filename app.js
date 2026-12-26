@@ -2,6 +2,8 @@
   const S = window.SITE || {};
   const $ = id => document.getElementById(id);
 
+  if (S.upi && $('upi-id')) $('upi-id').textContent = 'Our UPI ID: ' + S.upi;
+
   const extra = $('contact-extra');
   if (extra) {
     [['Phone', S.phone, S.phone && 'tel:' + S.phone.replace(/[^+\d]/g, '')],
@@ -40,7 +42,7 @@
   }));
 
   const text = () => ['Trip request for Rudrapath Tour & Travels',
-    ...[['Destination', 'r-dest'], ['From', 'r-from'], ['Date', 'r-date'], ['Date flexibility', 'r-flex'], ['Days', 'r-days'], ['Travellers', 'r-pax'], ['Travel by', 'r-mode'], ['Hotel', 'r-hotel'], ['Budget per person (₹)', 'r-budget'], ['Meals', 'r-meals'], ['Local transport', 'r-local'], ['Payment', 'r-pay'], ['Trip type', 'r-type'], ['Name', 'r-name'], ['Mobile', 'r-phone'], ['Notes', 'r-notes']]
+    ...[['Destination', 'r-dest'], ['From', 'r-from'], ['Date', 'r-date'], ['Date flexibility', 'r-flex'], ['Days', 'r-days'], ['Travellers', 'r-pax'], ['Travel by', 'r-mode'], ['Hotel', 'r-hotel'], ['Budget per person (₹)', 'r-budget'], ['Meals', 'r-meals'], ['Local transport', 'r-local'], ['Payment plan', 'r-pay'], ['Payment method', 'r-paym'], ['Trip type', 'r-type'], ['Name', 'r-name'], ['Mobile', 'r-phone'], ['Notes', 'r-notes']]
       .map(([k, id]) => $(id).value.trim() && k + ': ' + $(id).value.trim()).filter(Boolean),
     ...[[...document.querySelectorAll('[name=extras]:checked')].map(x => x.value).join(', ')].filter(Boolean).map(x => 'Extras: ' + x),
     ...($('r-plan').value ? ['', 'My plan', $('r-plan').value] : [])].join('\n');

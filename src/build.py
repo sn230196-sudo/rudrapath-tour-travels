@@ -57,7 +57,8 @@ D = [
 ]
 
 FAQ = [
- ("How do I book a trip with Rudrapath Tour & Travels?","Fill in the trip request form with your destination, dates and number of travellers, then send it to us. We reply with an itinerary and a quote. Your booking is confirmed only after you approve the quote."),
+ ("How do I book a trip with Rudrapath Tour & Travels?","Fill in the trip request form with your destination, dates and number of travellers, then send it to us. We reply with an itinerary and a quote. Your booking is confirmed once you approve the quote and pay the advance."),
+ ("How can I pay?","By UPI, bank transfer, or card or payment link. Pay 50% in advance to confirm and the balance before your trip starts, or pay in full at once."),
  ("How much does a tour package cost?","The price depends on travel dates, group size, hotel category and transport. Send a request and we will prepare a quote for your trip. There is no charge for asking."),
  ("Can you customise the itinerary?","Yes. Tell us how many days you have, your pace and any places you want to add or skip."),
  ("When is the Char Dham Yatra open?","The shrines usually open around late April or May and close around October or November. Exact dates are announced each year, so check them before you book travel."),
@@ -148,7 +149,7 @@ LOGO = '<svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><circ
 def nav(home):
     return f'''<div class="brandbar"><div class="wrap">
 <a class="logo" href="{home or "#top"}">{LOGO}{e(NAME)}</a>
-<nav aria-label="Main"><a href="{home}#destinations">Destinations</a><a href="{home}#planner">Travel planner</a><a href="{home}#how">How it works</a><a href="{home}#book">Book a trip</a><a href="{home}#faq">FAQ</a><a href="{home}#contact">Contact</a></nav>
+<nav aria-label="Main"><a href="{home}#destinations">Destinations</a><a href="{home}#planner">Travel planner</a><a href="{home}#how">How it works</a><a href="{home}#book">Book a trip</a><a href="{home}#payment">Payment</a><a href="{home}#faq">FAQ</a><a href="{home}#contact">Contact</a></nav>
 </div></div>
 '''
 
@@ -180,7 +181,7 @@ schema = [ORG,
 
 HOT = '<script type="module">' + (pathlib.Path(__file__).parent / "hot.js").read_text().strip() + '</script>'
 
-CUSTOM = '<fieldset class="c12 form custom"><legend>Customise your package (optional)</legend>\n<div class="f c4"><label for="r-budget">Budget per person (₹)</label><input type="number" id="r-budget" name="budget" min="0" inputmode="numeric" placeholder="Any amount"></div>\n<div class="f c4"><label for="r-meals">Meals</label><select id="r-meals" name="meals"><option value="">Suggest for me</option><option>Breakfast only</option><option>Breakfast and dinner</option><option>All meals</option><option>No meals</option></select></div>\n<div class="f c4"><label for="r-local">Local transport</label><select id="r-local" name="transport"><option value="">Suggest for me</option><option>Private car</option><option>Shared vehicle</option><option>Tempo traveller or coach</option><option>I will arrange it</option></select></div>\n<div class="c12 checks"><label class="check"><input type="checkbox" id="x-0" name="extras" value="Sightseeing">Sightseeing</label><label class="check"><input type="checkbox" id="x-1" name="extras" value="Temple darshan help">Temple darshan help</label><label class="check"><input type="checkbox" id="x-2" name="extras" value="Helicopter booking">Helicopter booking</label><label class="check"><input type="checkbox" id="x-3" name="extras" value="Airport or station pickup">Airport or station pickup</label><label class="check"><input type="checkbox" id="x-4" name="extras" value="Senior citizen assistance">Senior citizen assistance</label></div>\n<div class="f c12"><label for="r-pay">Payment preference</label><select id="r-pay" name="payment"><option value="">Discuss with me</option><option>Advance first, balance later</option><option>Pay in instalments</option><option>Full payment at once</option></select><p class="meta">We confirm which payment options apply in your quote.</p></div>\n</fieldset>\n'
+CUSTOM = '<fieldset class="c12 form custom"><legend>Customise your package (optional)</legend>\n<div class="f c4"><label for="r-budget">Budget per person (₹)</label><input type="number" id="r-budget" name="budget" min="0" inputmode="numeric" placeholder="Any amount"></div>\n<div class="f c4"><label for="r-meals">Meals</label><select id="r-meals" name="meals"><option value="">Suggest for me</option><option>Breakfast only</option><option>Breakfast and dinner</option><option>All meals</option><option>No meals</option></select></div>\n<div class="f c4"><label for="r-local">Local transport</label><select id="r-local" name="transport"><option value="">Suggest for me</option><option>Private car</option><option>Shared vehicle</option><option>Tempo traveller or coach</option><option>I will arrange it</option></select></div>\n<div class="c12 checks"><label class="check"><input type="checkbox" id="x-0" name="extras" value="Sightseeing">Sightseeing</label><label class="check"><input type="checkbox" id="x-1" name="extras" value="Temple darshan help">Temple darshan help</label><label class="check"><input type="checkbox" id="x-2" name="extras" value="Helicopter booking">Helicopter booking</label><label class="check"><input type="checkbox" id="x-3" name="extras" value="Airport or station pickup">Airport or station pickup</label><label class="check"><input type="checkbox" id="x-4" name="extras" value="Senior citizen assistance">Senior citizen assistance</label></div>\n<div class="f c6"><label for="r-pay">Payment plan</label><select id="r-pay" name="payment"><option>50% advance, balance before the trip</option><option>Full payment at once</option></select></div><div class="f c6"><label for="r-paym">Payment method</label><select id="r-paym" name="method"><option value="">Decide later</option><option>UPI</option><option>Bank transfer</option><option>Card or payment link</option></select></div>\n</fieldset>\n'
 
 index = head(f"{NAME} | Char Dham, Kedarnath and India Tour Packages",
  "Book Char Dham, Kedarnath, Kashi, Kashmir, Himachal, Rajasthan and Kerala tour packages with Rudrapath Tour & Travels. Free travel planner and quotes.",
@@ -203,7 +204,7 @@ index = head(f"{NAME} | Char Dham, Kedarnath and India Tour Packages",
 {SECTION.replace("{options}", options)}<section class="blk" id="how"><h2>How booking works</h2><div class="steps">
 <div class="panel"><b>1. Plan and send your request</b><p>Use the travel planner or go straight to the booking form.</p></div>
 <div class="panel"><b>2. Get your plan and quote</b><p>Check the day-by-day plan, inclusions and cancellation terms.</p></div>
-<div class="panel"><b>3. Confirm and travel</b><p>Approve the quote to confirm your booking.</p></div></div></section>
+<div class="panel"><b>3. Confirm and travel</b><p>Approve the quote and pay the 50% advance to confirm your booking.</p></div></div></section>
 <section class="blk" id="book"><h2>Book your trip</h2><p class="sub">Nothing is charged at this step.</p>
 <form class="panel form req" id="rform" name="trip-request" data-netlify="true" netlify-honeypot="company">
 <input type="hidden" name="form-name" value="trip-request"><p hidden><label>Leave empty <input name="company"></label></p>
@@ -224,6 +225,11 @@ index = head(f"{NAME} | Char Dham, Kedarnath and India Tour Packages",
 <div class="c12" id="r-fallback" hidden><label for="r-text" class="legend">Your request. Send it on WhatsApp or by email, or copy it.</label><textarea id="r-text" readonly rows="10"></textarea>
 <div class="actions"><a class="btn primary" id="r-wa" target="_blank" rel="noopener" hidden>Open WhatsApp</a><a class="btn" id="r-mail" hidden>Open email app</a><a class="btn" id="r-gmail" target="_blank" rel="noopener" hidden>Open in Gmail</a><button type="button" id="r-copy">Copy request</button><a class="btn" href="{IG}" target="_blank" rel="noopener">Open Instagram</a></div></div>
 </form></section>
+<section class="blk" id="payment"><h2>Payment options</h2><p class="sub">Pay 50% in advance to confirm your booking, and the balance before your trip starts. You can also pay in full at once.</p>
+<div class="steps"><div class="panel"><h3>UPI</h3><p>Google Pay, PhonePe, Paytm or any UPI app. <span id="upi-id">We send our UPI ID on WhatsApp with your quote.</span></p></div>
+<div class="panel"><h3>Bank transfer</h3><p>NEFT or IMPS. We send the account details on WhatsApp with your quote.</p></div>
+<div class="panel"><h3>Card or payment link</h3><p>Ask for a payment link and we send it on WhatsApp.</p></div></div>
+<p class="note">Pay only after you have received your quote. Check that payment details come from our number, +91 99329 74706, and never share your OTP or UPI PIN.</p></section>
 <section class="blk" id="faq"><h2>Frequently asked questions</h2>
 {"".join(f'<details class="panel qa"><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q,a in FAQ)}</section>
 <section class="blk" id="contact"><h2>Contact us</h2><p class="sub">Questions before you book? Message us.</p>
