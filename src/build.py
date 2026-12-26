@@ -59,6 +59,7 @@ D = [
 FAQ = [
  ("How do I book a trip with Rudrapath Tour & Travels?","Fill in the trip request form with your destination, dates and number of travellers, then send it to us. We reply with an itinerary and a quote. Your booking is confirmed once you approve the quote and pay the advance."),
  ("How can I pay?","By UPI, bank transfer, or card or payment link. Pay 50% in advance to confirm and the balance before your trip starts, or pay in full at once."),
+ ("Can I cancel and get a refund?","If you cancel 15 days or more before the trip, the advance is refunded in full; 7 to 14 days before, half of it; less than 7 days before, none of it. Approved refunds are paid within 7 working days."),
  ("How much does a tour package cost?","The price depends on travel dates, group size, hotel category and transport. Send a request and we will prepare a quote for your trip. There is no charge for asking."),
  ("Can you customise the itinerary?","Yes. Tell us how many days you have, your pace and any places you want to add or skip."),
  ("When is the Char Dham Yatra open?","The shrines usually open around late April or May and close around October or November. Exact dates are announced each year, so check them before you book travel."),
@@ -66,7 +67,7 @@ FAQ = [
  ("Is the Kedarnath trek suitable for senior citizens?","The trek is long and at high altitude. Get a doctor's advice first. Pony, palki and helicopter options are available in season, subject to availability and weather."),
  ("Do you arrange group, family and couple tours?","Choose your group size and trip type in the request form and tell us what you need."),
  ("What documents should I carry?","Carry a government photo ID for every traveller, your booking confirmation and, for pilgrimage routes that need it, your yatra registration."),
- ("What happens if the weather disrupts the plan?","Mountain roads and helicopter services can close at short notice. Keep a spare day and ask for the cancellation and change terms in your quote before you pay."),
+ ("What happens if the weather disrupts the plan?","Mountain roads and helicopter services can close at short notice. Keep a spare day. If the trip cannot go ahead, we offer a new date or refund the amount we can recover. See our cancellation and refund policy."),
 ]
 
 def out(url, text):
@@ -155,7 +156,7 @@ def nav(home):
 
 def foot(root, prefix):
     links = "".join(f'<a href="{prefix}{d[0]}.html">{e(d[1])} tour</a>' for d in D)
-    return f'''<footer class="wrap"><div class="flinks">{links}</div>
+    return f'''<footer class="wrap"><div class="flinks">{links}<a href="{root}index.html#refund">Cancellation and refunds</a></div>
 <p>© {e(NAME)}. Trip timings and routes are general guidance. Prices, availability and dates are confirmed in your quote.</p></footer>
 <script src="{root}config.js"></script>
 <script src="{root}app.js"></script>
@@ -229,7 +230,17 @@ index = head(f"{NAME} | Char Dham, Kedarnath and India Tour Packages",
 <div class="steps"><div class="panel"><h3>UPI</h3><p>Google Pay, PhonePe, Paytm or any UPI app. <span id="upi-id">We send our UPI ID on WhatsApp with your quote.</span></p></div>
 <div class="panel"><h3>Bank transfer</h3><p>NEFT or IMPS. We send the account details on WhatsApp with your quote.</p></div>
 <div class="panel"><h3>Card or payment link</h3><p>Ask for a payment link and we send it on WhatsApp.</p></div></div>
-<p class="note">Pay only after you have received your quote. Check that payment details come from our number, +91 99329 74706, and never share your OTP or UPI PIN.</p></section>
+<p class="note">Pay only after you have received your quote. Check that payment details come from our number, +91 99329 74706, and never share your OTP or UPI PIN.</p><p>Before you pay, read our <a href="#refund">cancellation and refund policy</a>.</p></section>
+<section class="blk" id="refund"><h2>Cancellation and refund policy</h2><p class="sub">Days are counted back from the date your trip starts. To cancel, message us on WhatsApp at +91 99329 74706.</p>
+<div class="panel"><div class="tablewrap"><table><caption>If you cancel</caption><tbody>
+<tr><th scope="row">15 days or more before the trip</th><td><b>Full advance refunded</b></td></tr>
+<tr><th scope="row">7 to 14 days before the trip</th><td><b>Half of the advance refunded</b></td></tr>
+<tr><th scope="row">Less than 7 days before the trip</th><td><b>No refund of the advance</b></td></tr>
+</tbody></table></div>
+<p>If you have paid in full, these rules cover the 50% advance part. Ask us how the balance is refunded before you pay in full.</p>
+<h3>If we cancel</h3><p>If we cancel your trip for our own reasons, you get back everything you paid us.</p>
+<h3>Weather, landslides and closures</h3><p>If weather, a landslide, a road or temple closure or a similar event stops the trip, we offer you a new date or refund the amount we can recover.</p>
+<h3>When you get your money</h3><p>Approved refunds are paid within 7 working days.</p></div></section>
 <section class="blk" id="faq"><h2>Frequently asked questions</h2>
 {"".join(f'<details class="panel qa"><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q,a in FAQ)}</section>
 <section class="blk" id="contact"><h2>Contact us</h2><p class="sub">Questions before you book? Message us.</p>
